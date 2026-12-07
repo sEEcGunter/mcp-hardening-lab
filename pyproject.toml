@@ -1,7 +1,7 @@
 [project]
 name = "mcp-hardening-lab"
 version = "0.1.0"
-description = "Local educational lab for three published MCP security bug classes"
+description = "Local educational lab for four published MCP security bug classes"
 readme = "README.md"
 requires-python = ">=3.10"
 license = { file = "LICENSE" }

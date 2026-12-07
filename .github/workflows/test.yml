@@ -22,6 +22,7 @@ jobs:
           python labs/01-git-config-exec/make_fixture.py --demo
           python labs/02-policy-normalization/fixed.py --demo
           python labs/03-dns-rebinding/fixed.py --demo
+          python labs/04-host-header-vs-peer/fixed.py --demo
 
   docker:
     name: docker

@@ -1,10 +1,11 @@
 # MCP hardening checklist
 
 Use this when you ship or review an MCP server that shells out to Git, that
-gates cloud API calls on a name in a policy file, or that serves streamable
-HTTP with any route besides `/mcp`. The three labs in this repo are reduced
-local copies of the bug classes; this list is the operator habit that goes
-with them.
+gates cloud API calls on a name in a policy file, that serves streamable
+HTTP with any route besides `/mcp`, or that treats the Host header as proof
+the caller is on loopback. The four labs in this repo are reduced local
+copies of the bug classes; this list is the operator habit that goes with
+them.
 
 ## Git subprocesses
 
@@ -57,7 +58,12 @@ with them.
 - Host and Origin checks are not caller authentication. `jupyter-mcp-server` 1.0.3 also requires its configured bearer credential on `PUT /api/connect` and `DELETE /api/stop`. This lab does not. Add that credential on any state-changing route a browser can reach.
 - Binding to `127.0.0.1` is not a substitute for the allowlist.
 
+## Peer address and a secret
+
+- Never trust Host-derived values for access control. `request.url.hostname` and the rest of the URL Starlette built are taken from the Host header when the client sends one. `Host: localhost` passes a string compare against `localhost` from a non-loopback peer. GHSA-f8rf-rcrx-h6r9 (`jupyter-mcp-server` `<2.1.3`, fixed in `2.1.3`) is this bypass of the GHSA-9x8x-crjq-g64h hostname check. Lab 04 is the reduced copy.
+- Use the TCP peer in `request.scope["client"]` (loopback only: `127.0.0.1` and `::1`) plus a shared secret compared in constant time (`hmac.compare_digest`). Require both. A Host allowlist does not replace either check.
+
 ## Versions
 
-- Pin the server, and upgrade when an advisory lands. `mcp-server-git` below `2026.11.11` is affected by GHSA-6hqx-gqrx-c5r2; `2026.11.11` is the fixed release. `awslabs.aws-api-mcp-server` `>=0.2.13,<1.5.1` is affected by GHSA-4wq9-grf3-qg2p; `1.5.1` is the fixed release. `jupyter-mcp-server` `<=1.0.2` is affected by GHSA-9x8x-crjq-g64h; `1.0.3` is the fixed release. `@doist/todoist-mcp` `<=10.3.2` is affected by GHSA-833v-v58w-294h; `10.3.3` is the fixed release. `obsidian-sync-mcp` `<=0.5.6` is affected by GHSA-mx6p-3fg7-v6pj; `0.5.7` is the fixed release.
+- Pin the server, and upgrade when an advisory lands. `mcp-server-git` below `2026.11.11` is affected by GHSA-6hqx-gqrx-c5r2; `2026.11.11` is the fixed release. `awslabs.aws-api-mcp-server` `>=0.2.13,<1.5.1` is affected by GHSA-4wq9-grf3-qg2p; `1.5.1` is the fixed release. `jupyter-mcp-server` `<=1.0.2` is affected by GHSA-9x8x-crjq-g64h; `1.0.3` is the fixed release. `@doist/todoist-mcp` `<=10.3.2` is affected by GHSA-833v-v58w-294h; `10.3.3` is the fixed release. `obsidian-sync-mcp` `<=0.5.6` is affected by GHSA-mx6p-3fg7-v6pj; `0.5.7` is the fixed release. `jupyter-mcp-server` `<2.1.3` is affected by GHSA-f8rf-rcrx-h6r9; `2.1.3` is the fixed release.
 - This lab pins `mcp>=1.30,<2`. The `1.30` floor is GHSA-qx49-fqc8-xw99: before `1.30.0` the SDK OAuth client could follow an authorization server chosen by the MCP server it connected to. These labs do not use that client. The `<2` cap stays because mcp 2 renamed FastMCP to `MCPServer`.

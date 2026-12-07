@@ -44,3 +44,11 @@ def dns_lab():
         vuln=load_module("labs/03-dns-rebinding/vulnerable.py", "lab03_vuln"),
         fix=load_module("labs/03-dns-rebinding/fixed.py", "lab03_fix"),
     )
+
+
+@pytest.fixture(scope="module")
+def host_lab():
+    return SimpleNamespace(
+        vuln=load_module("labs/04-host-header-vs-peer/vulnerable.py", "lab04_vuln"),
+        fix=load_module("labs/04-host-header-vs-peer/fixed.py", "lab04_fix"),
+    )
